@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>To Adop3 Mi ❤️</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Shadows+Into+Light&display=swap');
+
+    * {margin: 0; padding: 0; box-sizing: border-box;}
+    body {font-family: 'Courier New', Courier, monospace; background:#1a0a0a; color:white; overflow:hidden; height:100vh; touch-action:none;}
+
+    /* Welcome Screen */
+    #welcome {
+        position: fixed; top:0; left:0; width:100%; height:100%;
+        background: linear-gradient(135deg,#1a0a0a 0%,#2d1420 50%,#1a0a0a 100%);
+        display:flex; flex-direction:column; justify-content:center; align-items:center;
+        z-index:1000; transition: opacity 1s ease;
+    }
+    #welcome.hidden {opacity:0; pointer-events:none;}
+    #welcome h1 {font-size:3.5rem; color:#ff6b9d; text-shadow:0 0 20px rgba(255,107,157,0.5); margin-bottom:20px; animation:pulse 2s infinite;}
+    @keyframes pulse {0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
+    #welcome p {font-size:1.5rem; color:#ffa3c4; margin-bottom:40px;}
+    #startBtn {padding:15px 50px; font-size:1.3rem; background:linear-gradient(45deg,#ff6b9d,#ff8fab); border:none; border-radius:50px; color:white; cursor:pointer; transition:all 0.3s ease; box-shadow:0 5px 20px rgba(255,107,157,0.4);}
+    #startBtn:hover {transform:translateY(-3px); box-shadow:0 8px 30px rgba(255,107,157,0.6);}
+
+    /* Slideshow */
+    .slideshow {position:relative; width:100vw; height:100vh;}
+    .slide {position:absolute; top:0; left:0; width:100%; height:100%; opacity:0; transition:opacity 1.5s ease; display:flex; justify-content:center; align-items:center; background-size:cover; background-position:center;}
+    .slide::before {content:''; position:absolute; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.5);}
+    .slide.active {opacity:1;}
+    .slide-content {position:relative; z-index:2; text-align:center; max-width:90%; padding:20px;}
+    .slide-content h2 {font-size:2.5rem; color:#ffd1dc; margin-bottom:20px; text-shadow:2px 2px 10px rgba(0,0,0,0.5);}
+    .slide-content p {font-size:1.5rem; color:#fff; line-height:1.6;}
+
+    .slide video {width:100%; max-width:100%; height:auto; max-height:60vh; border-radius:15px; box-shadow:0 10px 40px rgba(0,0,0,0.5);}
+
+    /* Final Slide */
+    #finalSlide {background:url('paper.jpg'); background-size:cover; background-position:center;}
+    #finalSlide::before {background:rgba(0,0,0,0.3);}
+    #finalSlide .slide-content {color:#2d1420; font-family: 'Shadows Into Light', cursive;}
+    #finalSlide .slide-content h2 {color:#c9184a; font-size:2rem;}
+    #finalSlide .slide-content p {color:#2d1420; font-size:1.3rem; line-height:2;}
+
+    /* Navigation */
+    .nav {position:fixed; bottom:30px; left:50%; transform:translateX(-50%); display:flex; gap:15px; z-index:100;}
+    .nav-dot {width:16px; height:16px; border-radius:50%; background:rgba(255,255,255,0.3); cursor:pointer; transition:all 0.3s ease;}
+    .nav-dot.active {background:#ff6b9d; transform:scale(1.3);}
+
+    /* Floating Hearts */
+    .heart {position:absolute; color:#ff6b9d; font-size:20px; animation:floatUp 8s linear infinite; z-index:50; pointer-events:none;}
+    @keyframes floatUp {0%{transform:translateY(100vh) rotate(0deg); opacity:0;}10%{opacity:1;}90%{opacity:1;}100%{transform:translateY(-100px) rotate(360deg); opacity:0;}}
+
+    /* Progress Bar */
+    .progress {position:fixed; top:0; left:0; height:4px; background:linear-gradient(90deg,#ff6b9d,#ff8fab); z-index:1000; transition:width 0.3s ease;}
+
+    /* Replay & Controls */
+    #replayBtn, .control-btn {padding:12px 40px; font-size:1.1rem; border:none; border-radius:30px; cursor:pointer; transition:all 0.3s ease;}
+    #replayBtn {background:#c9184a; color:white; margin-top:30px;}
+    #replayBtn:hover {background:#ff4d6d;}
+    .control-btn {background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:white; font-size:0.9rem;}
+    .control-btn:hover {background:rgba(255,255,255,0.2);}
+    .controls {position:fixed; top:20px; right:20px; z-index:100; display:flex; gap:10px;}
+
+    /* Mobile */
+    @media (max-width:768px){
+        #welcome h1{font-size:2.5rem;}
+        .slide-content h2{font-size:1.8rem;}
+        .slide-content p{font-size:1.1rem;}
+        .slide video{max-width:90%;}
+    }
+    @media (max-width:480px){
+        #welcome h1{font-size:2rem;}
+        #welcome p{font-size:1rem;}
+        .slide-content h2{font-size:1.5rem;}
+        .slide-content p{font-size:0.9rem; line-height:1.4;}
+        #startBtn, #replayBtn, .control-btn{padding:10px 25px; font-size:1rem;}
+    }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<!-- Welcome Screen -->
+<div id="welcome">
+    <h1>Happy Valentine's Day ❤️</h1>
+    <p>A special message just for you...</p>
+    <button id="startBtn">Click to Start 💕</button>
+</div>
+
+<!-- Audio -->
+<audio id="bgMusic" loop>
+    <source src="hear-me-out-gabzy.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Slideshow -->
+<div class="slideshow" id="slideshow">
+    <!-- Slides 1-10: Replace URLs with your actual images/videos -->
+    <div class="slide active" style="background-image:url('photo1.jpg')">
+        <div class="slide-content">
+            <h2>My Dearest ❤️</h2>
+            <p>From the first moment I saw you, my life changed forever.</p>
+        </div>
+    </div>
+    <div class="slide" style="background-image:url('photo2.jpg')">
+        <div class="slide-content">
+            <h2>You Are My Everything 💕</h2>
+            <p>Every beat of my heart is dedicated to you.</p>
+        </div>
+    </div>
+    <div class="slide">
+        <div class="slide-content">
+            <video src="video1.mp4" controls></video>
+            <p style="margin-top:20px;">Let's make memories together 💑</p>
+        </div>
+    </div>
+    <div class="slide" style="background-image:url('photo3.jpg')">
+        <div class="slide-content">
+            <h2>Your Smile Brightens My Days ☀️</h2>
+            <p>The way you smile lights up my entire world.</p>
+        </div>
+    </div>
+    <div class="slide" style="background-image:url('photo4.jpg')">
+        <div class="slide-content">
+            <h2>Loving You Is Easy ❤️</h2>
+            <p>It feels natural, effortless, and absolutely perfect.</p>
+        </div>
+    </div>
+    <div class="slide">
+        <div class="slide-content">
+            <video src="video2.mp4" controls></video>
+            <p style="margin-top:20px;">You & Me = Forever 💕</p>
+        </div>
+    </div>
+    <div class="slide" style="background-image:url('photo5.jpg')">
+        <div class="slide-content">
+            <h2>My Biggest Blessing 🙏</h2>
+            <p>You've been my rock through every storm.</p>
+        </div>
+    </div>
+    <div class="slide" style="background-image:url('photo6.jpg')">
+        <div class="slide-content">
+            <h2>You Make Life Magical ✨</h2>
+            <p>Even ordinary days feel extraordinary with you.</p>
+        </div>
+    </div>
+    <div class="slide" style="background-image:url('photo7.jpg')">
+        <div class="slide-content">
+            <h2>My Heart Belongs To You 💖</h2>
+            <p>Today and always, I'm yours completely.</p>
+        </div>
+    </div>
+    <div class="slide">
+        <div class="slide-content">
+            <video src="video3.mp4" controls></video>
+            <p style="margin-top:20px;">Every moment with you is priceless 💝</p>
+        </div>
+    </div>
+
+    <!-- Final Slide -->
+    <div class="slide" id="finalSlide">
+        <div class="slide-content" id="messageContent">
+            <h2>My Love 💕</h2>
+            <p id="typewriter"></p>
+            <button id="replayBtn" onclick="replay()">Watch Again 🔄</button>
+        </div>
+    </div>
+</div>
+
+<!-- Navigation & Controls -->
+<div class="nav" id="nav"></div>
+<div class="controls">
+    <button class="control-btn" onclick="toggleMusic()" id="musicBtn">🔊 Music</button>
+    <button class="control-btn" onclick="togglePause()" id="pauseBtn">⏸️ Pause</button>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+    const SLIDE_DURATION = 10000; // 10 seconds
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    let currentSlide=0, slideInterval, heartInterval, isPaused=false, musicPlaying=true;
+
+    function createNav(){
+        const nav=document.getElementById('nav');
+        for(let i=0;i<totalSlides;i++){
+            const dot=document.createElement('div');
+            dot.className='nav-dot'+(i===0?' active':'');
+            dot.onclick=()=>goToSlide(i);
+            nav.appendChild(dot);
+        }
+    }
+
+    function updateProgress(){
+        document.getElementById('progress').style.width=((currentSlide+1)/totalSlides*100)+'%';
+    }
+
+    function goToSlide(index){
+        if(index<0||index>=totalSlides)return;
+        slides[currentSlide].classList.remove('active');
+        document.querySelectorAll('.nav-dot')[currentSlide].classList.remove('active');
+        currentSlide=index;
+        slides[currentSlide].classList.add('active');
+        document.querySelectorAll('.nav-dot')[currentSlide].classList.add('active');
+        const video=slides[currentSlide].querySelector('video');
+        if(video)video.play();
+        updateProgress();
+    }
+
+    function nextSlide(){
+        if(isPaused)return;
+        const video=slides[currentSlide].querySelector('video');
+        if(video)video.pause();
+        if(currentSlide<totalSlides-1) goToSlide(currentSlide+1);
+        else showFinalMessage();
+    }
+
+    function startSlideshow(){
+        document.getElementById('welcome').style.display='none';
+        document.getElementById('slideshow').style.display='block';
+        const music=document.getElementById('bgMusic');
+        music.volume=0.5;
+        music.play().catch(e=>console.log('Audio play failed:',e));
+        slideInterval=setInterval(nextSlide,SLIDE_DURATION);
+        heartInterval=setInterval(createHeart,600);
+        updateProgress();
+    }
+
+    function createHeart(){
+        if(isPaused)return;
+        const heart=document.createElement('div');
+        heart.className='heart';
+        heart.innerHTML='❤️';
+        heart.style.left=Math.random()*100+'vw';
+        heart.style.animationDuration=(Math.random()*5+6)+'s';
+        heart.style.fontSize=(Math.random()*15+15)+'px';
+        document.body.appendChild(heart);
+        setTimeout(()=>heart.remove(),10000);
+    }
+
+    function showFinalMessage() {
+        clearInterval(slideInterval);
+        clearInterval(heartInterval);
+
+        const finalSlide = document.getElementById('finalSlide');
+        finalSlide.classList.add('active'); // make sure final slide is visible
+        finalSlide.classList.add('show');   // triggers zoom effect if you kept it
+
+        const music = document.getElementById('bgMusic');
+        let volume = music.volume;
+        const fadeInterval = setInterval(() => {
+            if (volume > 0.02) {
+                volume -= 0.02;
+                music.volume = volume;
+            } else {
+                music.pause();
+                clearInterval(fadeInterval);
+            }
+        }, 100);
+
+        const message = `I know this isn't much but HAPPY VALENTINES MY LOVE❤️
+
+I'm sorry I couldn't get you gifts or anything and I promise to make it up to you 🥺
+
+You've been a blessing to me and my greatest support even though you do like winch sometimes 🙂‍↔️
+
+I wouldn't trade you for the world.
+
+You make my life so much better and I hope we stay together forever ❤️
+
+I love you so much ❤️
+Adop3 mi🌹`;
+
+        const typewriter = document.getElementById('typewriter');
+        let i = 0;
+
+        // Smooth scroll function
+        function smoothScroll() {
+            const content = document.querySelector('#finalSlide .slide-content');
+            content.scrollTo({
+                top: content.scrollHeight,
+                behavior: 'smooth'
+            });
+        }
+
+        function type() {
+            if (i < message.length) {
+                if (message[i] === '\n') {
+                    typewriter.innerHTML += '<br><br>';
+                } else {
+                    typewriter.innerHTML += message[i];
+                }
+                i++;
+
+                // Scroll smoothly every few characters to reduce jank
+                if (i % 2 === 0) smoothScroll();
+
+                setTimeout(type, 40); // typewriter speed
+            } else {
+                // Ensure final scroll reaches bottom after typing completes
+                smoothScroll();
+            }
+        }
+
+        type();
+    }
+
+    function replay(){
+        slides.forEach((slide,index)=>{slide.classList.remove('active'); if(index===0) slide.classList.add('active');});
+        document.querySelectorAll('.nav-dot').forEach((dot,index)=>{dot.classList.remove('active'); if(index===0) dot.classList.add('active');});
+        currentSlide=0;
+        const music=document.getElementById('bgMusic');
+        music.currentTime=0; music.volume=0.5; music.play().catch(e=>console.log('Audio play failed:',e));
+        document.getElementById('typewriter').innerHTML='';
+        clearInterval(slideInterval); clearInterval(heartInterval);
+        slideInterval=setInterval(nextSlide,SLIDE_DURATION);
+        heartInterval=setInterval(createHeart,600);
+        updateProgress();
+    }
+
+    function toggleMusic(){
+        const music=document.getElementById('bgMusic'); const btn=document.getElementById('musicBtn');
+        if(musicPlaying){music.pause(); btn.textContent='🔇 Muted'; musicPlaying=false;}
+        else{music.play(); btn.textContent='🔊 Music'; musicPlaying=true;}
+    }
+
+    function togglePause(){
+        const btn=document.getElementById('pauseBtn');
+        if(isPaused){isPaused=false; btn.textContent='⏸️ Pause'; const video=slides[currentSlide].querySelector('video'); if(video)video.play(); slideInterval=setInterval(nextSlide,SLIDE_DURATION);}
+        else{isPaused=true; btn.textContent='▶️ Play'; const video=slides[currentSlide].querySelector('video'); if(video)video.pause(); clearInterval(slideInterval);}
+    }
+
+    document.getElementById('startBtn').addEventListener('click',startSlideshow);
+    window.replay=replay; window.toggleMusic=toggleMusic; window.togglePause=togglePause;
+    document.querySelectorAll('video').forEach(video=>{video.addEventListener('ended',()=>{if(!isPaused)setTimeout(nextSlide,2000);});});
+    createNav();
+});
+</script>
+</body>
+</html>
